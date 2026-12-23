@@ -3,6 +3,12 @@
 
 <head>
   <meta charset="UTF-8" />
+
+  <!-- Privacy lock: only files from this site may load, and scripts may not make network requests. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+  <meta name="referrer" content="no-referrer" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- ══ FAVICONS ════════════════════════════════════════════════ 
@@ -10,22 +16,12 @@
   Favicon generated from https://realfavicongenerator.net/your-favicon-is-ready
   https://www.flaticon.com/free-icon/statue-of-liberty_6407936 -->
 
-  <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
-  <link rel="shortcut icon" href="/favicon/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+  <link rel="shortcut icon" href="favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="TrackI485" />
-  <link rel="manifest" href="/favicon/site.webmanifest" />
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RFNQ86PYEK"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-RFNQ86PYEK');
-  </script>
+  <link rel="manifest" href="favicon/site.webmanifest" />
 
   <!-- ══ PRIMARY SEO META TAGS ══════════════════════════════════ -->
   <title>USCIS Case Status Tracker | Free I-485 Case Analyzer Tool</title>
@@ -38,7 +34,7 @@
   <meta name="theme-color" content="#0d1117" />
   <meta name="application-name" content="USCIS Case Status Tracker" />
   <meta name="generator" content="Essential App Builder" />
-  <link rel="canonical" href="https://uscis-tracker.github.io/" />
+  <link rel="canonical" href="https://parvez.github.io/uscis-casetrail/" />
 
   <!-- ══ OPEN GRAPH (Facebook, LinkedIn, WhatsApp) ════════════════ -->
   <meta property="og:type" content="website" />
@@ -46,8 +42,8 @@
   <meta property="og:title" content="USCIS Case Status Tracker | Free I-485 Case Analyzer Tool" />
   <meta property="og:description"
     content="Analyze your USCIS I-485 case status with a full NIEM v5.0 event timeline, smart approval detection, interview waiver logic, and a personalized case narrative. Free, private, and 100% browser-based." />
-  <meta property="og:url" content="https://uscis-tracker.github.io/" />
-  <meta property="og:image" content="https://uscis-tracker.github.io/og-image.png" />
+  <meta property="og:url" content="https://parvez.github.io/uscis-casetrail/" />
+  <meta property="og:image" content="https://parvez.github.io/uscis-casetrail/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="USCIS Case Status Tracker — I-485 Event Timeline Tool" />
@@ -58,10 +54,8 @@
   <meta name="twitter:title" content="USCIS Case Status Tracker | Free I-485 Case Analyzer" />
   <meta name="twitter:description"
     content="Track your USCIS I-485 case with a full event timeline, NIEM v5.0 codes, smart approval detection, and a dynamic case narrative. Free &amp; 100% private." />
-  <meta name="twitter:image" content="https://uscis-tracker.github.io/og-image.png" />
+  <meta name="twitter:image" content="https://parvez.github.io/uscis-casetrail/og-image.png" />
   <meta name="twitter:image:alt" content="USCIS Case Status Tracker Tool" />
-  <meta name="twitter:creator" content="@synavixlabs" />
-  <meta name="twitter:site" content="@synavixlabs" />
 
   <!-- ══ JSON-LD STRUCTURED DATA (Google Rich Results) ═══════════ -->
   <script type="application/ld+json">
@@ -69,7 +63,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "USCIS Case Status Tracker",
-    "url": "https://uscis-tracker.github.io/",
+    "url": "https://parvez.github.io/uscis-casetrail/",
     "description": "A free, browser-based tool to analyze USCIS I-485 case status using ELIS API JSON data. Provides a full NIEM v5.0 event timeline, smart approval and interview waiver detection, and a personalized case narrative.",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any",
@@ -131,7 +125,7 @@
         <span class="hdr-tz-icon">🌐</span>
         <div class="hdr-tz-inner">
           <span class="hdr-tz-label">Display Timezone</span>
-          <select id="tzSelect" onchange="onTZChange()">
+          <select id="tzSelect">
             <optgroup label="── Continental United States ──">
               <option value="America/New_York">Eastern Time (ET) — EST / EDT</option>
               <option value="America/Indiana/Indianapolis">Eastern Standard — Indiana (no DST)</option>
@@ -163,9 +157,9 @@
           <div>Now: <span id="liveTimeDisplay">—</span></div>
         </div>
         <div class="theme-controls">
-          <button class="auto-badge" id="autoBadge" onclick="toggleAutoTheme()" title="Toggle auto day/night mode">⚡
+          <button class="auto-badge" id="autoBadge" title="Toggle auto day/night mode">⚡
             AUTO</button>
-          <button class="theme-toggle-btn" onclick="toggleThemeManual()" title="Toggle dark / light mode">
+          <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle dark / light mode">
             <div class="toggle-thumb" id="toggleThumb">🌙</div>
           </button>
         </div>
@@ -182,12 +176,12 @@
       <div class="input-header">
         <span class="sec-label">📂 Load Case Data</span>
         <div class="input-actions">
-          <button class="btn btn-ghost" onclick="clearAll()">✕ Clear</button>
-          <button class="btn btn-primary" onclick="parseJSON()">▶ Analyze Case</button>
+          <button class="btn btn-ghost" id="clearBtn">✕ Clear</button>
+          <button class="btn btn-primary" id="analyzeBtn">▶ Analyze Case</button>
         </div>
       </div>
       <label class="file-drop" for="fileInput">
-        <input type="file" id="fileInput" accept=".json,.txt" onchange="handleFile(event)" />
+        <input type="file" id="fileInput" accept=".json,.txt" />
         <span class="fdrop-icon">📁</span>
         <div class="fdrop-text">
           <strong>Click to upload JSON file</strong>
@@ -211,9 +205,9 @@
         <div class="qf-title">⚡ Quick Fetch — Enter Receipt Number</div>
         <div class="qf-row">
           <input type="text" id="qfReceiptInput" class="qf-input" placeholder="IOE0912345678" maxlength="14"
-            oninput="onQFInput()" onkeydown="if(event.key==='Enter') openUSCISAPI()" autocomplete="off"
+            autocomplete="off"
             spellcheck="false" />
-          <button class="qf-btn qf-btn-open" id="qfOpenBtn" onclick="openUSCISAPI()" disabled>
+          <button class="qf-btn qf-btn-open" id="qfOpenBtn" disabled>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> 
             Open USCIS API
           </button>
@@ -372,26 +366,6 @@
       </div>
     </div>
 
-    <!-- Visitor analytics map (MapMyVisitors) -->
-    <div class="section-divider">
-      <div class="section-divider-line"></div>
-      <div class="section-divider-title">Visitor Map &amp; Stats</div>
-      <div class="section-divider-line"></div>
-    </div>
-    <div class="card visitor-map-card">
-      <div style="position:relative;cursor:default;">
-        <div class="visitor-map-embed">
-          <script type='text/javascript' id='mapmyvisitors'
-            src='https://mapmyvisitors.com/map.js?cl=ffffff&w=a&t=tt&d=qkPat3f11qsU2Kt5XJGo_3GHA3vLMGZqsSztXCBO0H4&co=2d78ad&cmo=3acc3a&cmn=ff5353&ct=ffffff'></script>
-          <noscript>
-            <div style="color:var(--text-muted);font-size:12px">Enable JavaScript to view the visitor map.</div>
-          </noscript>
-        </div>
-        <!-- Transparent overlay to intercept clicks from the third-party map script -->
-        <div style="position:absolute;inset:0;z-index:10;cursor:default;"></div>
-      </div>
-    </div>
-
   </div><!-- /main -->
 
   <!-- ══ FOOTER ══════════════════════════════════════════════════ -->
@@ -402,7 +376,8 @@
         In close supervision with <strong>Synavix Labs</strong>
       </div>
       <div class="footer-right">
-        <span>© 2026 Synavix Labs · All Rights Reserved</span><br>
+        <span>© 2026 Synavix Labs · Tracking-free fork of <a href="https://github.com/uscis-tracker/uscis-tracker.github.io" target="_blank"
+            rel="noopener noreferrer" class="niem-link">uscis-tracker</a> · MIT License</span><br>
         <span>Event Codes Ref.: <a href="https://niem.github.io/model/5.0/scr/BenefitDocumentStatusCategoryCodeSimpleType/"
             target="_blank" rel="noopener noreferrer" class="niem-link">NIEM v5.0</a></span>
       </div>
@@ -413,4 +388,4 @@
   <script src='js/main.js'></script>
 </body>
 
-</html>
+</html>
