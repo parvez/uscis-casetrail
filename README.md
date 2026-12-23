@@ -1,4 +1,14 @@
-# 🗽 USCIS Case Status Tracker
+# 🗽 USCIS Case Status Tracker (tracking-free fork)
+
+**Live site:** https://parvez.github.io/uscis-casetrail/
+
+This is a fork of [uscis-tracker/uscis-tracker.github.io](https://github.com/uscis-tracker/uscis-tracker.github.io) that fixes [issue #4](https://github.com/uscis-tracker/uscis-tracker.github.io/issues/4):
+
+- Google Analytics and the MapMyVisitors script are removed.
+- Fonts are served from this repo instead of Google.
+- A Content Security Policy blocks outside files and stops scripts from making network requests.
+
+GitHub Pages hosts the site, so GitHub can still see ordinary visit details such as your IP address. It never receives your case data.
 
 A privacy-first, single-page web application that parses and visualizes USCIS ELIS API JSON data — transforming raw case records into a rich, human-readable timeline with intelligent event interpretation, progress tracking, and comprehensive case analysis.
 
@@ -46,7 +56,7 @@ A privacy-first, single-page web application that parses and visualizes USCIS EL
 
 ### 🎨 Theme System
 - **Dark mode** (default) and **Light mode** with smooth transitions
-- **Auto mode** — Switches between dark/light based on sunrise/sunset (uses device geolocation if permitted, otherwise defaults to 7 AM – 7 PM)
+- **Auto mode** — Switches between dark/light based on sunrise/sunset (light from 7 AM to 7 PM in the selected timezone; no location access)
 - Theme preference persisted in `localStorage`
 
 ### 📱 Fully Responsive
@@ -108,9 +118,8 @@ uscis-tracker.github.io/
 ├── js/
 │   └── main.js            <-- All logic & data parsing
 ├── favicon/               <-- App icons & manifest
-├── index.html             <-- Core structure (very clean now!)
-├── robots.txt             <-- SEO crawler rules
-└── sitemap.xml            <-- SEO map
+├── fonts/                 <-- Self-hosted fonts
+└── index.html             <-- Core structure (very clean now!)
 
 ```
 
@@ -126,7 +135,7 @@ The entire application is based on HTML, CSS, and JS and runs on the `index.html
 | Structure | HTML5 Semantic |
 | Styling | Vanilla CSS with CSS Custom Properties (Design Tokens) |
 | Logic | Vanilla JavaScript (ES6+) |
-| Fonts | Google Fonts — DM Serif Display, DM Sans, DM Mono |
+| Fonts | Self-hosted — DM Serif Display, DM Sans, DM Mono |
 | Timezone | `Intl.DateTimeFormat` API (DST-aware) |
 | Theme | CSS `data-theme` attribute + `localStorage` persistence |
 
@@ -157,8 +166,8 @@ The application includes a comprehensive dictionary of **60+ USCIS event codes**
 
 - ✅ **Zero data transmission** — No API calls, no analytics, no tracking
 - ✅ **No server-side processing** — Everything runs in the browser
-- ✅ **No data storage** — Nothing is saved to disk, cookies, or cloud
-- ✅ **No external dependencies** — Only Google Fonts are loaded externally
+- ✅ **No data storage** — Case data is never saved; only your theme choice is kept in this browser
+- ✅ **No external dependencies** — Fonts are self-hosted; a Content Security Policy blocks outside files
 - ✅ **Open source** — Full source code visible and auditable
 
 > Your immigration case data never leaves your device.

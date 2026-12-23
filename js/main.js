@@ -831,6 +831,18 @@
     // INITIALIZE
     // ─────────────────────────────────────────────────────────────
     window.addEventListener('DOMContentLoaded', () => {
+      // Handlers are attached here, not inline, so the security policy can block inline scripts
+      const on = (id, type, fn) => document.getElementById(id).addEventListener(type, fn);
+      on('tzSelect', 'change', onTZChange);
+      on('autoBadge', 'click', toggleAutoTheme);
+      on('themeToggleBtn', 'click', toggleThemeManual);
+      on('clearBtn', 'click', clearAll);
+      on('analyzeBtn', 'click', parseJSON);
+      on('fileInput', 'change', handleFile);
+      on('qfReceiptInput', 'input', onQFInput);
+      on('qfReceiptInput', 'keydown', e => { if (e.key === 'Enter') openUSCISAPI(); });
+      on('qfOpenBtn', 'click', openUSCISAPI);
+
       detectUserTZ();
       initTheme();
       updateClock();
