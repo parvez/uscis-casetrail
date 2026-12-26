@@ -47,7 +47,8 @@ A privacy-first, single-page web application that parses and visualizes USCIS EL
 - Interview appointment date/time extraction
 
 ### 🌐 Timezone Support
-- **Default: Central Time (CT) — CST/CDT** — No location permission prompts
+- **Default: your browser's timezone** — No location permission prompts (falls back to Central Time if the browser does not report one)
+- If you pick a different timezone, it is remembered in this browser
 - Full US timezone support via dropdown selector:
   - Continental: Eastern, Central, Mountain, Pacific
   - Non-Continental: Alaska, Hawaii-Aleutian, Hawaii
@@ -166,7 +167,7 @@ The application includes a comprehensive dictionary of **60+ USCIS event codes**
 
 - ✅ **Zero data transmission** — No API calls, no analytics, no tracking
 - ✅ **No server-side processing** — Everything runs in the browser
-- ✅ **No data storage** — Case data is never saved; only your theme choice is kept in this browser
+- ✅ **No data storage** — Case data is never saved; only your theme and timezone choices are kept in this browser
 - ✅ **No external dependencies** — Fonts are self-hosted; a Content Security Policy blocks outside files
 - ✅ **Open source** — Full source code visible and auditable
 
