@@ -96,7 +96,7 @@
     // ─────────────────────────────────────────────────────────────
     // STATE
     // ─────────────────────────────────────────────────────────────
-    let selectedTZ = 'America/Chicago'; // default: Central Time (CT) — CST/CDT
+    let selectedTZ = 'America/Chicago'; // replaced on load by the browser's timezone; Central is the fallback
     let currentData = null;
     let themeAuto = true;
 
@@ -242,16 +242,55 @@
     // ─────────────────────────────────────────────────────────────
     // TIMEZONE DETECTION & CHANGE
     // ─────────────────────────────────────────────────────────────
+    const TZ_KEY = 'uscis-tz'; // set only when the user picks a zone other than the browser's
+
+    // Returns the browser's name for a timezone, or '' if the zone is not valid
+    function canonicalTZ(tz) {
+      try { return new Intl.DateTimeFormat('en-US', { timeZone: tz }).resolvedOptions().timeZone || ''; }
+      catch { return ''; }
+    }
+
+    // Reads the browser's own timezone setting — no location access or permission prompt
+    function getBrowserTZ() {
+      try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }
+      catch { return ''; }
+    }
+
+    // Returns the dropdown value for a timezone ('' if none); the same zone can have more than one name
+    function findTZOption(tz) {
+      const match = [...document.getElementById('tzSelect').options]
+        .find(o => o.value === tz || canonicalTZ(o.value) === canonicalTZ(tz));
+      return match ? match.value : '';
+    }
+
     function detectUserTZ() {
-      // Default to Central Time (CT) — CST/CDT
-      // No geolocation or device timezone detection; user can change via the dropdown
       const select = document.getElementById('tzSelect');
-      select.value = 'America/Chicago';
-      selectedTZ = 'America/Chicago';
+      const browserTZ = getBrowserTZ();
+
+      // Browser timezone is not one of the listed US zones: add it to the top
+      if (canonicalTZ(browserTZ) && !findTZOption(browserTZ)) {
+        const group = document.createElement('optgroup');
+        group.label = '── Your Browser ──';
+        group.append(new Option(browserTZ.replace(/_/g, ' '), browserTZ));
+        select.prepend(group);
+      }
+
+      let savedTZ = '';
+      try { savedTZ = localStorage.getItem(TZ_KEY) || ''; } catch { /* storage blocked */ }
+
+      selectedTZ = (canonicalTZ(savedTZ) && findTZOption(savedTZ))
+        || (canonicalTZ(browserTZ) && findTZOption(browserTZ))
+        || 'America/Chicago';
+      select.value = selectedTZ;
     }
 
     function onTZChange() {
       selectedTZ = document.getElementById('tzSelect').value;
+      try {
+        // Picking the browser's own timezone goes back to following the browser
+        if (selectedTZ === findTZOption(getBrowserTZ())) localStorage.removeItem(TZ_KEY);
+        else localStorage.setItem(TZ_KEY, selectedTZ);
+      } catch { /* storage blocked: the choice lasts until reload */ }
       updateClock();
       if (themeAuto) applyAutoTheme();
       if (currentData) renderAll(currentData);
