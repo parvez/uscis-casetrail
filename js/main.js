@@ -102,6 +102,15 @@
 
 
     // ─────────────────────────────────────────────────────────────
+    // HTML SAFETY
+    // ─────────────────────────────────────────────────────────────
+    // Case JSON is untrusted: escape every value from it before it goes into innerHTML
+    const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, c => HTML_ESCAPES[c]);
+    }
+
+    // ─────────────────────────────────────────────────────────────
     // TIMEZONE UTILITIES  (use Intl API — DST-aware)
     // ─────────────────────────────────────────────────────────────
     function getTZAbbr(date, tz) {
@@ -391,7 +400,7 @@
 
     function showErr(msg) {
       const e = document.getElementById('errorBar');
-      e.innerHTML = '<strong>⚠ Error:</strong> ' + msg;
+      e.innerHTML = '<strong>⚠ Error:</strong> ' + esc(msg);
       e.classList.add('show');
     }
 
@@ -454,7 +463,7 @@
         { val: events.length, lbl: 'System Events', title: 'Total ELIS event codes recorded for this case' },
         { val: notices.length, lbl: 'Official Notices', title: 'Official USCIS notices issued (interview, approval, etc.)' },
         { val: d.formType || '—', lbl: 'Form Type', title: d.formName || '' },
-      ].map(s => `<div class="stat-pill" title="${s.title || ''}"><div class="stat-pill-val">${s.val}</div><div class="stat-pill-label">${s.lbl}</div></div>`).join('');
+      ].map(s => `<div class="stat-pill" title="${esc(s.title || '')}"><div class="stat-pill-val">${esc(s.val)}</div><div class="stat-pill-label">${s.lbl}</div></div>`).join('');
 
       // ── Case Details cards ──────────────────────────────────
       const f = ts => fmtFullInTZ(ts, tz);
@@ -469,13 +478,13 @@
       document.getElementById('caseDetailsGrid').innerHTML = `
     <div class="card">
       <div class="card-title"><span class="card-title-icon" style="background:var(--gold-dim)">📋</span>Application Information</div>
-      <div class="detail-row"><span class="detail-key">Receipt Number</span><span class="detail-val mono" style="color:var(--gold);font-size:14px">${d.receiptNumber || '—'}</span></div>
-      <div class="detail-row"><span class="detail-key">Form Type</span><span class="detail-val">${d.formType || '—'}</span></div>
-      <div class="detail-row"><span class="detail-key">Form Name</span><span class="detail-val" style="font-size:12px">${d.formName || '—'}</span></div>
-      <div class="detail-row"><span class="detail-key">Applicant Name</span><span class="detail-val">${d.applicantName || '—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Receipt Number</span><span class="detail-val mono" style="color:var(--gold);font-size:14px">${esc(d.receiptNumber || '—')}</span></div>
+      <div class="detail-row"><span class="detail-key">Form Type</span><span class="detail-val">${esc(d.formType || '—')}</span></div>
+      <div class="detail-row"><span class="detail-key">Form Name</span><span class="detail-val" style="font-size:12px">${esc(d.formName || '—')}</span></div>
+      <div class="detail-row"><span class="detail-key">Applicant Name</span><span class="detail-val">${esc(d.applicantName || '—')}</span></div>
       <div class="detail-row"><span class="detail-key">Filed</span><span class="detail-val mono" style="font-size:12px">${fmtFullInTZ(subTs, 'UTC')}</span></div>
       <div class="detail-row"><span class="detail-key">Last Updated</span><span class="detail-val mono" style="font-size:12px">${f(updTs)}</span></div>
-      <div class="detail-row"><span class="detail-key">Filing Channel</span><span class="detail-val">${d.elisChannelType || '—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Filing Channel</span><span class="detail-val">${esc(d.elisChannelType || '—')}</span></div>
     </div>
     <div class="card">
       <div class="card-title"><span class="card-title-icon" style="background:var(--green-dim)">✅</span>Case Flags &amp; Status</div>
@@ -494,11 +503,11 @@
         document.getElementById('noticesList').innerHTML = sorted.map(n => `
       <div class="notice-item">
         <div class="notice-top">
-          <span class="notice-type">${n.actionType || 'Notice'}</span>
+          <span class="notice-type">${esc(n.actionType || 'Notice')}</span>
           <span class="notice-date">Generated: ${f(n.generationDate)}</span>
         </div>
         ${n.appointmentDateTime ? `<div class="notice-appt">📅 Appointment: <strong>${f(n.appointmentDateTime)}</strong></div>` : ''}
-        <div class="notice-meta">Receipt: ${n.receiptNumber} &nbsp;·&nbsp; Letter ID: ${n.letterId}</div>
+        <div class="notice-meta">Receipt: ${esc(n.receiptNumber)} &nbsp;·&nbsp; Letter ID: ${esc(n.letterId)}</div>
       </div>`).join('');
       } else {
         document.getElementById('noticesSection').style.display = 'none';
@@ -566,8 +575,8 @@
             <div class="tl-content-top"><div class="tl-event-name">Application Filed &amp; Submitted</div><span class="tl-event-code">SUBMIT</span></div>
             <div class="tl-badges"><span class="badge badge-blue">Filing</span></div>
             <div class="tl-event-desc">
-              The <strong>${d.formType || 'I-485'}</strong> application was submitted to USCIS via <strong>${d.elisChannelType || 'Lockbox'}</strong> and entered into the ELIS system.
-              Receipt number assigned: <strong>${d.receiptNumber || '—'}</strong>.
+              The <strong>${esc(d.formType || 'I-485')}</strong> application was submitted to USCIS via <strong>${esc(d.elisChannelType || 'Lockbox')}</strong> and entered into the ELIS system.
+              Receipt number assigned: <strong>${esc(d.receiptNumber || '—')}</strong>.
             </div>
             <div class="tl-event-id">Filing date shown in UTC (Zulu time) — fixed submission date regardless of timezone</div>
           </div>
@@ -604,12 +613,12 @@
         <div class="tl-spine"><div class="tl-dot" style="border-color:${style.dot}"></div>${isLast ? '' : '<div class="tl-line"></div>'}</div>
         <div class="tl-content">
           <div class="tl-content-top">
-            <div class="tl-event-name">${info.name}</div>
-            <span class="tl-event-code">${item.code}</span>
+            <div class="tl-event-name">${esc(info.name)}</div>
+            <span class="tl-event-code">${esc(item.code)}</span>
           </div>
           <div class="tl-badges"><span class="badge ${style.cls}">${style.label}</span></div>
-          <div class="tl-event-desc">${info.desc}</div>
-          ${item.eventId ? `<div class="tl-event-id">Event ID: ${item.eventId} · Date/time based on createdAtTimestamp${item.rawEventDateTime ? ` · eventDateTime: ${fmtFullInTZ(item.rawEventTimestamp || item.rawEventDateTime, tz)}` : ''}</div>` : `<div class="tl-event-id">Date/time based on createdAtTimestamp${item.rawEventDateTime ? ` · eventDateTime: ${fmtFullInTZ(item.rawEventTimestamp || item.rawEventDateTime, tz)}` : ''}</div>`}
+          <div class="tl-event-desc">${esc(info.desc)}</div>
+          ${item.eventId ? `<div class="tl-event-id">Event ID: ${esc(item.eventId)} · Date/time based on createdAtTimestamp${item.rawEventDateTime ? ` · eventDateTime: ${fmtFullInTZ(item.rawEventTimestamp || item.rawEventDateTime, tz)}` : ''}</div>` : `<div class="tl-event-id">Date/time based on createdAtTimestamp${item.rawEventDateTime ? ` · eventDateTime: ${fmtFullInTZ(item.rawEventTimestamp || item.rawEventDateTime, tz)}` : ''}</div>`}
         </div>
       </div>`;
       }).join('');
@@ -722,7 +731,7 @@
 
       if (isApproved && isClosed) {
         // ── Fully approved & closed case ──────────────────────
-        narrative = `<p><strong>🎉 Congratulations!</strong> The <strong>${form}</strong> application for <strong>${applicant}</strong> has been <span class="hl-g">APPROVED</span> by USCIS.`;
+        narrative = `<p><strong>🎉 Congratulations!</strong> The <strong>${esc(form)}</strong> application for <strong>${esc(applicant)}</strong> has been <span class="hl-g">APPROVED</span> by USCIS.`;
         if (interviewWaived) {
           narrative += ` Notably, USCIS waived the in-person interview and issued a direct approval decision based on the submitted evidence and background check results.`;
         }
@@ -746,7 +755,7 @@
 
       } else if (isApproved && !isClosed) {
         // ── Approved but case still open (card pending, etc.) ─
-        narrative = `<p><strong>🎉 Great news!</strong> The <strong>${form}</strong> for <strong>${applicant}</strong> has been <span class="hl-g">APPROVED</span>.`;
+        narrative = `<p><strong>🎉 Great news!</strong> The <strong>${esc(form)}</strong> for <strong>${esc(applicant)}</strong> has been <span class="hl-g">APPROVED</span>.`;
         if (interviewWaived) {
           narrative += ` The interview was waived and USCIS issued a direct approval based on the evidence on record.`;
         }
@@ -762,7 +771,7 @@
       } else if (isDenied) {
         // ── Denied ────────────────────────────────────────────
         narrative = `
-      <p><span class="hl-r">⚠ A denial notice has been issued</span> for the <strong>${form}</strong> of <strong>${applicant}</strong>. If you believe the denial is in error, you may be eligible to file a Motion to Reopen or Reconsider (Form I-290B), or appeal the decision to the Administrative Appeals Office (AAO).</p>
+      <p><span class="hl-r">⚠ A denial notice has been issued</span> for the <strong>${esc(form)}</strong> of <strong>${esc(applicant)}</strong>. If you believe the denial is in error, you may be eligible to file a Motion to Reopen or Reconsider (Form I-290B), or appeal the decision to the Administrative Appeals Office (AAO).</p>
       <p>Strict deadlines apply to post-denial actions. Please consult a licensed immigration attorney promptly to evaluate your options.</p>`;
 
       } else if (hasPostIvChk && hasInterview) {
@@ -776,7 +785,7 @@
 
       } else if (hasPostIvChk && !hasInterview) {
         // ── Post-adjudication checks without interview ────────
-        narrative = `<p><strong>Your case for <strong>${applicant}</strong> is in the final adjudication stage.</strong> USCIS has completed background database checks`;
+        narrative = `<p><strong>Your case for <strong>${esc(applicant)}</strong> is in the final adjudication stage.</strong> USCIS has completed background database checks`;
         if (fta1ts) narrative += ` as of <span class="hl">${fta1ts}</span>`;
         narrative += `. No in-person interview was conducted — the interview appears to have been waived.</p>`;
         if (isAdjAcked) narrative += `<p>The case shows <strong>formal acknowledgment by the adjudicating officer and CMS</strong>, indicating the case is under active supervisory review for a final decision.</p>`;
@@ -784,22 +793,22 @@
 
       } else if (hasInterview) {
         // ── Interview happened, awaiting post-interview ───────
-        narrative = `<p><strong>The interview for <strong>${applicant}</strong> has been scheduled/conducted.</strong>`;
+        narrative = `<p><strong>The interview for <strong>${esc(applicant)}</strong> has been scheduled/conducted.</strong>`;
         if (ivDateStr) narrative += ` Interview appointment: <span class="hl">${ivDateStr}</span>.`;
         narrative += ` The case is now in post-interview adjudication and the officer is reviewing all submitted evidence and background check results.</p>`;
         narrative += `<p>This stage can take several weeks to a few months depending on the field office. No additional action is required unless USCIS contacts you directly.</p>`;
 
       } else if (hasRFE) {
         // ── RFE issued ────────────────────────────────────────
-        narrative = `<p><span class="hl">⚠ A Request for Evidence (RFE) has been issued</span> for the case of <strong>${applicant}</strong>. USCIS requires additional documentation before a decision can be issued. Check your mail and USCIS online account for the RFE notice and respond by the stated deadline — failure to respond may result in a denial.</p>`;
+        narrative = `<p><span class="hl">⚠ A Request for Evidence (RFE) has been issued</span> for the case of <strong>${esc(applicant)}</strong>. USCIS requires additional documentation before a decision can be issued. Check your mail and USCIS online account for the RFE notice and respond by the stated deadline — failure to respond may result in a denial.</p>`;
 
       } else if (hasBgChecks) {
         // ── Background checks received, no interview yet ──────
-        narrative = `<p><strong>Background checks have been received</strong> for the <strong>${form}</strong> of <strong>${applicant}</strong>. The case is progressing through the standard adjudication pipeline. No interview has been scheduled yet. This is a routine stage; processing times vary by field office workload.</p>`;
+        narrative = `<p><strong>Background checks have been received</strong> for the <strong>${esc(form)}</strong> of <strong>${esc(applicant)}</strong>. The case is progressing through the standard adjudication pipeline. No interview has been scheduled yet. This is a routine stage; processing times vary by field office workload.</p>`;
 
       } else {
         // ── Early stages ──────────────────────────────────────
-        narrative = `<p><strong>The case for <strong>${applicant}</strong> is in early processing stages.</strong> USCIS has received the <strong>${form}</strong> application and is working through initial intake and verification steps.</p>`;
+        narrative = `<p><strong>The case for <strong>${esc(applicant)}</strong> is in early processing stages.</strong> USCIS has received the <strong>${esc(form)}</strong> application and is working through initial intake and verification steps.</p>`;
       }
 
       const updTs = d.updatedAtTimestamp || d.updatedAt;
@@ -809,14 +818,14 @@
     <div class="sum-header">
       <div class="sum-icon">🗽</div>
       <div>
-        <div class="sum-title">Case Overview — ${d.receiptNumber || 'Unknown'}</div>
-        <div class="sum-sub">${d.formName || form} &nbsp;·&nbsp; Applicant: <strong>${applicant}</strong></div>
+        <div class="sum-title">Case Overview — ${esc(d.receiptNumber || 'Unknown')}</div>
+        <div class="sum-sub">${esc(d.formName || form)} &nbsp;·&nbsp; Applicant: <strong>${esc(applicant)}</strong></div>
       </div>
     </div>
     <div class="sum-stats">
       <div class="sum-stat"><div class="sum-stat-val">${daysSub}</div><div class="sum-stat-lbl">Days since filing</div></div>
-      <div class="sum-stat"><div class="sum-stat-val">${events.length}</div><div class="sum-stat-lbl">System events logged</div></div>
-      <div class="sum-stat"><div class="sum-stat-val">${notices.length}</div><div class="sum-stat-lbl">Official notices issued</div></div>
+      <div class="sum-stat"><div class="sum-stat-val">${esc(events.length)}</div><div class="sum-stat-lbl">System events logged</div></div>
+      <div class="sum-stat"><div class="sum-stat-val">${esc(notices.length)}</div><div class="sum-stat-lbl">Official notices issued</div></div>
     </div>
     <div class="progress-track">
       <div class="progress-label">Adjudication Progress</div>
@@ -824,7 +833,7 @@
     </div>
     <div class="sum-body">
       ${narrative}
-      ${latestInfo ? `<p>Most recent system event: <strong>${latestInfo.name}</strong> (code: <span class="mono" style="color:var(--gold);font-size:12px">${latest.eventCode}</span>), recorded on <span class="hl">${f(latest.createdAtTimestamp || latest.eventTimestamp)}</span>.</p>` : ''}
+      ${latestInfo ? `<p>Most recent system event: <strong>${esc(latestInfo.name)}</strong> (code: <span class="mono" style="color:var(--gold);font-size:12px">${esc(latest.eventCode)}</span>), recorded on <span class="hl">${f(latest.createdAtTimestamp || latest.eventTimestamp)}</span>.</p>` : ''}
       <p>Case record last updated: <strong>${lastUpdStr}</strong>.</p>
       ${d.actionRequired
           ? `<p><span class="hl-r">⚠ USCIS has flagged this case as requiring action. Please log in to your USCIS online account immediately.</span></p>`
